@@ -13,10 +13,13 @@ export function newObjectKey() {
   return `pos/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${crypto.randomUUID()}.pdf`;
 }
 
+// Works with both Supabase key styles: the legacy service_role JWT ("eyJ...") goes in both headers;
+// the newer secret key ("sb_secret_...") is not a JWT and goes in the apikey header only.
 function supabaseHeaders(extra = {}) {
+  const key = config.supabaseServiceKey;
   return {
-    Authorization: `Bearer ${config.supabaseServiceKey}`,
-    apikey: config.supabaseServiceKey,
+    apikey: key,
+    ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
     ...extra,
   };
 }
