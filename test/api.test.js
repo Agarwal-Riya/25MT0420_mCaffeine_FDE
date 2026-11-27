@@ -10,7 +10,7 @@ import EmbeddedPostgres from 'embedded-postgres';
 import request from 'supertest';
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
-const PASSWORD = 'Test@12345';
+const PASSWORD = `t-${Math.random().toString(36).slice(2)}`; // throwaway DB, random each run
 const PORT = 54000 + Math.floor(Math.random() * 1000);
 
 let pg; let app; let pool; let agents;
