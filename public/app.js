@@ -5,6 +5,7 @@
 const app = document.getElementById('app');
 const userbox = document.getElementById('userbox');
 let me = null;
+let listView = null;
 
 // ---------- tiny helpers ----------
 function h(tag, attrs = {}, ...children) {
@@ -63,6 +64,11 @@ function inr(amount) {
   const rest = whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
   return `${String(amount).startsWith('-') ? '-' : ''}₹${rest ? `${rest},` : ''}${last3}.${frac.padEnd(2, '0')}`;
 }
+function group(amount) {
+  if (amount === null || amount === undefined || amount === '') return '';
+  if (!/^-?\d+(\.\d+)?$/.test(String(amount))) return amount; // user-typed text: show as typed
+  return inr(amount).replace('₹', '');
+}
 function displayDate(iso) {
   if (!iso) return '';
   const [y, m, d] = iso.split('-');
@@ -71,6 +77,7 @@ function displayDate(iso) {
 function istTime(ts) {
   return new Date(ts).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' IST';
 }
+const render = (...nodes) => app.replaceChildren(...nodes.flat().filter((n) => n !== null && n !== undefined && n !== false));
 const badge = (status) => h('span', { class: `badge ${status}` }, status);
 
 // ---------- routing ----------
@@ -90,6 +97,7 @@ async function route() {
 
 function renderUser() {
   userbox.replaceChildren();
+  listView = null; // each user starts on their own default tab
   if (!me) return;
   userbox.append(
     h('span', {}, `${me.display_name} (${me.username}) · ${me.roles.map((r) => r.toLowerCase()).join(' + ')}`),
@@ -126,7 +134,6 @@ function renderLogin() {
 }
 
 // ---------- list ----------
-let listView = null;
 async function renderList() {
   const isCreator = me.roles.includes('CREATOR');
   const isApprover = me.roles.includes('APPROVER');
@@ -136,7 +143,7 @@ async function renderList() {
   if (isApprover) tabs.push(['queue', 'Awaiting my decision'], ['all', 'All POs I can see']);
 
   const body = h('div', {}, h('p', { class: 'muted' }, 'Loading…'));
-  app.replaceChildren(
+  render(
     h('div', { class: 'row' },
       h('h1', {}, 'Purchase orders'), h('span', { class: 'spacer' }),
       isCreator && h('a', { class: 'btn', href: '#/new' }, '+ New PO')),
@@ -191,7 +198,7 @@ function renderNew() {
   zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
   zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('drag'); if (e.dataTransfer.files[0]) send(e.dataTransfer.files[0]); });
 
-  app.replaceChildren(
+  render(
     h('a', { href: '#/' }, '← Back'),
     h('h1', {}, 'New purchase order'),
     h('div', { class: 'card' }, h('h2', {}, 'Upload a PDF'), status, zone,
@@ -210,7 +217,7 @@ async function renderPO(id) {
   try {
     po = (await api('GET', `/api/pos/${id}`)).po;
   } catch (e) {
-    app.replaceChildren(h('a', { href: '#/' }, '← Back'), h('div', { class: 'notice error' }, e.status === 404 ? 'This PO does not exist or you do not have access to it.' : e.message));
+    render(h('a', { href: '#/' }, '← Back'), h('div', { class: 'notice error' }, e.status === 404 ? 'This PO does not exist or you do not have access to it.' : e.message));
     return;
   }
   drawPO(po);
@@ -242,7 +249,7 @@ function drawPO(po, extraErrors = []) {
     };
     const tr = h('tr', {},
       cell('sku', li.sku), cell('description', li.description),
-      cell('quantity', li.quantity, true), cell('unit_price', li.unit_price, true), cell('line_total', li.line_total, true),
+      cell('quantity', li.quantity, true), cell('unit_price', group(li.unit_price), true), cell('line_total', group(li.line_total), true),
       editable ? h('td', {}, h('button', { class: 'link', title: 'Remove line', 'aria-label': 'Remove line', onclick: () => tr.remove() }, '✕')) : null);
     // Convenience: fill an empty line total from qty × price (the user can still overwrite it).
     if (editable) {
@@ -340,7 +347,7 @@ function drawPO(po, extraErrors = []) {
   const ownSubmitted = po.status === 'SUBMITTED' && po.creator.id === me.id && me.roles.includes('APPROVER')
     ? h('div', { class: 'notice info' }, 'You created this PO, so another approver must decide it.') : null;
 
-  app.replaceChildren(
+  render(
     h('a', { href: '#/' }, '← All POs'),
     h('div', { class: 'row', style: 'margin:8px 0 16px' },
       h('h1', {}, po.po_number || 'New PO (no number yet)'), badge(po.status), h('span', { class: 'spacer' }),
@@ -351,10 +358,10 @@ function drawPO(po, extraErrors = []) {
     h('div', { class: 'card' }, h('h2', {}, 'Checks'), checksPanel, extractionBanner),
     h('div', { class: 'card' }, h('h2', {}, 'PO details'),
       h('div', { class: 'grid' },
-        field('po_number', 'PO number', po.po_number, { placeholder: 'PO-2026-001' }),
-        field('po_date', 'PO date (DD-MM-YYYY)', /^\d{4}-\d{2}-\d{2}$/.test(po.po_date || '') ? displayDate(po.po_date) : po.po_date, { placeholder: '15-11-2026' }),
+        field('po_number', 'PO number', po.po_number, { placeholder: 'e.g. PO-2026-001' }),
+        field('po_date', 'PO date (DD-MM-YYYY)', /^\d{4}-\d{2}-\d{2}$/.test(po.po_date || '') ? displayDate(po.po_date) : po.po_date, { placeholder: 'e.g. 15-11-2026' }),
         field('vendor_name', 'Vendor', po.vendor_name),
-        field('document_total', 'PO total (₹)', po.document_total, { placeholder: '1,24,500.00', inputmode: 'decimal' }))),
+        field('document_total', 'PO total (₹)', group(po.document_total), { placeholder: 'e.g. 1,24,500.00', inputmode: 'decimal' }))),
     h('div', { class: 'card' }, h('h2', {}, 'Line items'),
       h('table', { class: 'items' },
         h('thead', {}, h('tr', {}, h('th', {}, 'SKU'), h('th', {}, 'Description'), h('th', { class: 'num' }, 'Qty'), h('th', { class: 'num' }, 'Unit price (₹)'), h('th', { class: 'num' }, 'Line total (₹)'), editable ? h('th', {}) : null)),

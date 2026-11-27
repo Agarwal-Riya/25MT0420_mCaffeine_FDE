@@ -49,7 +49,9 @@ export function errorHandler(err, req, res, next) {
   if (err?.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'The request body is not valid JSON.' });
   }
-  log.error('unhandled error', {
+  const dbDown = ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', '57P01', '57P03', '53300'].includes(err?.code)
+    || /timeout exceeded when trying to connect|Connection terminated/i.test(err?.message || '');
+  log.error(dbDown ? 'database unavailable' : 'unhandled error', {
     reqId: req.id,
     method: req.method,
     path: req.originalUrl.split('?')[0],
@@ -57,5 +59,8 @@ export function errorHandler(err, req, res, next) {
     code: err?.code,
     stack: err?.stack,
   });
+  if (dbDown) {
+    return res.status(503).json({ error: `The database is not reachable right now. Please try again in a minute (reference ${req.id}).` });
+  }
   res.status(500).json({ error: `Something went wrong on our side. Please try again; if it keeps happening, quote reference ${req.id}.` });
 }

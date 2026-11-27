@@ -77,3 +77,5 @@ tr.clickable:hover td { background: #f8f9fb; }
   table.items thead { display: none; }
   table.items tr { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; padding: 6px; }
 }
+input::placeholder { color: #a0a6b1; font-style: italic; }
+table.items td:nth-child(2), table.items th:nth-child(2) { width: 34%; } table.items td:nth-child(1) { width: 14%; }

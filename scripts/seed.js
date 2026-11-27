@@ -5,6 +5,9 @@ import { pool } from '../src/db.js';
 import { log } from '../src/logger.js';
 
 const password = process.env.SEED_PASSWORD;
+if (!password && process.argv.includes('--if-configured')) {
+  process.exit(0); // start script: seeding is optional when SEED_PASSWORD isn't set
+}
 if (!password || password.length < 8) {
   console.error('Set SEED_PASSWORD (min 8 chars) before running the seed.');
   process.exit(1);
