@@ -1,8 +1,8 @@
 # PO Approval Tool — PEP Brands FDE Assignment
 
-**Name:** _<Your full name>_  ·  **Admission number:** _<Your admission number>_
+**Name:** Riya Agarwal  ·  **Admission number:** 25MT0420  ·  **GitHub:** [Agarwal-Riya](https://github.com/Agarwal-Riya)
 
-**Live URL:** _<https://your-app.onrender.com>_  (free tier: the first request after idling can take 30–60 s)
+**Live URL:** _<https://your-app.onrender.com — fill in after deploying>_  (free tier: the first request after idling can take 30–60 s)
 
 | Username | Role | Password |
 |---|---|---|
