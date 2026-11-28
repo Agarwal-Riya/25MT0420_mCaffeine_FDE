@@ -4,6 +4,8 @@
 
 **Live URL:** https://two5mt0420-mcaffeine-fde.onrender.com  (free tier: the first request after idling can take 30–60 s)
 
+**AI session:** full, unedited export in [ai-session/](ai-session/). A share link isn't available because sharing is disabled by the organization that manages my Claude account.
+
 | Username | Role | Password |
 |---|---|---|
 | `creator1` | Creator | `RIYA2026` |
@@ -83,7 +85,6 @@ If any test fails, the PDF is still stored, but every field is left blank with t
 - **Money is stored as integer paise (`BIGINT`) and quantity as `NUMERIC(14,3)`.** Parsing works on the digit strings and the maths uses `BigInt`, so no value ever passes through a float. `₹1,24,500.00`, `Rs. 124500`, `INR 1,24,500` and `124,500` all become `12450000`. Dates are stored as ISO and shown as DD-MM-YYYY.
 - **pdf.js (`pdfjs-dist`)** gives each piece of text with its x/y position. Rows are rebuilt from the y values, and each value is assigned to whichever header column (SKU, Qty, Price, Amount) it overlaps most. A row with only description text is joined to the line above it, which handles wrapped descriptions.
 - **Auth:** `bcryptjs` (cost 12) and a JWT in an `httpOnly`, `SameSite=Strict` cookie (`Secure` in production). The user is re-read from the database on every request. Logins are rate-limited (`express-rate-limit`), and `helmet` sets security headers.
-- **AI use:** built with Claude in a single session. The transcript is in `/ai-session/`.
 
 ## Running it locally
 
