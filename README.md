@@ -2,14 +2,14 @@
 
 **Name:** Riya Agarwal  ·  **Admission number:** 25MT0420  ·  **GitHub:** [Agarwal-Riya](https://github.com/Agarwal-Riya)
 
-**Live URL:** _<https://your-app.onrender.com — fill in after deploying>_  (free tier: the first request after idling can take 30–60 s)
+**Live URL:** https://two5mt0420-mcaffeine-fde.onrender.com  (free tier: the first request after idling can take 30–60 s)
 
 | Username | Role | Password |
 |---|---|---|
-| `creator1` | Creator | _<SEED_PASSWORD>_ |
-| `creator2` | Creator | _same_ |
-| `approver1` | Approver | _same_ |
-| `lead1` | Creator + Approver | _same_ |
+| `creator1` | Creator | `RIYA2026` |
+| `creator2` | Creator | `RIYA2026` |
+| `approver1` | Approver | `RIYA2026` |
+| `lead1` | Creator + Approver | `RIYA2026` |
 
 A small internal web app that replaces the inbox-and-spreadsheet PO process. A creator uploads a PO PDF, the tool reads it and checks the numbers, and the creator fixes anything flagged and submits. An approver who is not the creator then approves the PO, or rejects it with a reason. Every step is recorded, and the original PDF is stored in a private bucket.
 
